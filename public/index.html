@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101b3f"><title>우리 부문 송년회 게임</title>
+<style>
+:root{--navy:#101b3f;--blue:#3659e3;--sky:#eaf0ff;--ink:#17213b;--muted:#68738c;--line:#e4e8f1;--bg:#f4f6fb;--white:#fff;--green:#16865b;--orange:#ff9b42}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif}button,input{font:inherit}button{border:0;cursor:pointer}.wrap{max-width:760px;margin:auto;min-height:100vh;padding:18px 16px 40px}.top{background:linear-gradient(135deg,#101b3f,#294bbd);color:white;border-radius:24px;padding:22px;margin-bottom:16px;box-shadow:0 12px 28px #1d347522}.eyebrow{font-size:11px;letter-spacing:2px;opacity:.75;font-weight:800}.top h1{font-size:25px;margin:7px 0 4px}.top p{font-size:13px;opacity:.82;margin:0}.card{background:white;border:1px solid var(--line);border-radius:20px;padding:18px;margin:12px 0;box-shadow:0 5px 18px #17213b08}.hidden{display:none!important}.muted{color:var(--muted);font-size:13px}.label{font-size:12px;color:var(--muted);font-weight:800;margin:0 0 8px;display:block}.input{width:100%;padding:14px;border:1px solid var(--line);border-radius:13px;background:#fff;outline:none}.input:focus{border-color:var(--blue)}.btn{width:100%;padding:15px 16px;border-radius:14px;background:var(--blue);color:#fff;font-weight:800;margin-top:10px}.btn.secondary{background:var(--sky);color:#2546bd}.btn.dark{background:var(--navy)}.btn:disabled{opacity:.45;cursor:not-allowed}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gamebtn{padding:16px 12px;text-align:left;border:1px solid var(--line);border-radius:15px;background:white;color:var(--ink);font-weight:800}.gamebtn span{display:block;font-size:12px;color:var(--muted);font-weight:500;margin-top:5px}.pill{display:inline-block;border-radius:999px;background:var(--sky);color:#294bbd;font-size:11px;font-weight:800;padding:6px 10px}.big{font-size:23px;font-weight:900;line-height:1.35;margin:10px 0 16px}.choice{width:100%;padding:16px;margin:7px 0;border:2px solid var(--line);border-radius:14px;background:white;text-align:left;font-weight:750;color:var(--ink)}.choice:active,.choice.selected{border-color:var(--blue);background:var(--sky)}.statrow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.player{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}.score{font-weight:900;color:var(--blue)}.qr{display:block;margin:12px auto;max-width:220px;width:100%;padding:8px;background:white;border:1px solid var(--line);border-radius:12px}.center{text-align:center}.timer{font-size:30px;font-weight:900;color:var(--blue)}.notice{padding:12px;border-radius:12px;background:#fff7e9;color:#80500d;font-size:13px}.footer{text-align:center;color:#8a93a7;font-size:11px;margin:24px 0}.bar{height:9px;border-radius:10px;background:#edf0f6;overflow:hidden}.bar>i{display:block;height:100%;background:var(--blue)}.tag{font-size:11px;color:var(--muted)}.rank{font-size:20px;font-weight:900;color:#294bbd;width:30px}
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><div class="eyebrow">2026 · YEAR-END PARTY</div><h1>우리 부문 송년회 게임</h1><p>함께 접속하고, 함께 웃고, 실시간으로 승부하세요!</p></header>
+<section id="home" class="card">
+  <h2 style="margin:0 0 5px">게임에 참여하세요</h2><p class="muted">진행자는 새 게임방을 만들고, 참가자는 QR코드 또는 방 번호로 입장합니다.</p>
+  <div id="homeHost"><label class="label">진행자 이름</label><input id="hostName" class="input" placeholder="예: 진행자"></div>
+  <button id="createBtn" class="btn">진행자 · 게임방 만들기</button>
+  <div style="height:1px;background:var(--line);margin:18px 0"></div>
+  <label class="label">참가자 닉네임</label><input id="playerName" class="input" placeholder="이름 또는 별명" maxlength="16">
+  <label class="label" style="margin-top:12px">게임방 번호</label><input id="roomCode" class="input" placeholder="예: A1B2C3" maxlength="6" style="text-transform:uppercase">
+  <button id="joinBtn" class="btn secondary">참가자로 입장하기</button>
+  <p id="homeError" class="muted" role="status"></p>
+</section>
+
+<section id="host" class="hidden">
+ <div class="card center"><span class="pill">진행자 화면</span><h2 style="margin:9px 0">게임방 <span id="hostCode"></span></h2><p class="muted">아래 QR코드를 화면에 띄워 참가자들이 스캔하게 해주세요.</p><canvas id="qr" class="qr"></canvas><p class="muted">방 번호를 직접 입력해도 됩니다.</p><div id="hostUrl" style="font-size:12px;word-break:break-all"></div></div>
+ <div class="card"><div class="statrow"><b>참가 현황</b><b><span id="playerCount">0</span>명 접속</b></div><div id="hostPlayers"></div></div>
+ <div class="card"><h3 style="margin-top:0">게임 시작</h3><p class="muted">게임을 선택하면 모든 참가자 화면에 문제가 동시에 표시됩니다.</p>
+  <div class="grid">
+   <button class="gamebtn" data-game="quiz">⚡ 스피드 퀴즈<span>정답 + 빠른 순서 보너스</span></button>
+   <button class="gamebtn" data-game="balance">⚖️ 밸런스 게임<span>전원 투표 · 참여 점수</span></button>
+   <button class="gamebtn" data-game="telepathy">🧠 텔레파시<span>같은 답을 고르면 점수</span></button>
+   <button class="gamebtn" data-game="poll">🗳️ 익명 투표<span>모두의 선택 결과 공개</span></button>
+  </div>
+ </div>
+ <div id="hostCurrent" class="card hidden"></div>
+ <div class="card"><h3 style="margin-top:0">실시간 순위</h3><div id="hostRanking"></div><button id="resetBtn" class="btn secondary">점수·라운드 초기화</button></div>
+</section>
+
+<section id="player" class="hidden">
+ <div class="card"><div class="statrow"><span class="pill">참가자 화면</span><b id="playerRoom"></b></div><h2 id="welcome" style="margin:12px 0 3px"></h2><p class="muted">게임이 시작되면 아래에 문제가 나타납니다.</p><div class="statrow"><span>내 점수</span><b class="score" id="myScore">0점</b></div><div id="playerGame" class="center" style="padding-top:15px"><div style="font-size:38px">🎉</div><h3>진행자의 시작을 기다리는 중</h3><p class="muted">잠시만 기다려주세요!</p></div></div>
+ <div class="card"><h3 style="margin-top:0">현재 순위</h3><div id="playerRanking"></div></div>
+</section>
+<div id="toast" class="muted center"></div><div class="footer">모바일 웹 · 별도 앱 설치 불필요 · 최대 30명 권장</div>
+</main>
+<script src="/socket.io/socket.io.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const socket=io();let roomCode=null,role=null,myId=null,myName="",currentRoom=null,selected=null,timer=null;
+const $=id=>document.getElementById(id);
+function show(id){["home","host","player"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function toast(t){$("toast").textContent=t;setTimeout(()=>$("toast").textContent="",3500)}
+function emitAck(event,data){return new Promise(resolve=>socket.emit(event,data,resolve))}
+$("createBtn").onclick=async()=>{const r=await emitAck("room:create",{name:$("hostName").value});if(!r?.ok)return $("homeError").textContent="방 생성에 실패했습니다.";roomCode=r.code;role="host";currentRoom=r.room;show("host");$("hostCode").textContent=roomCode;const url=location.origin+"/?room="+roomCode; $("hostUrl").textContent=url; if(window.QRCode){$("qr").replaceWith(Object.assign(document.createElement("div"),{id:"qr"}));new QRCode($("qr"),{text:url,width:210,height:210});}render(r.room);};
+$("joinBtn").onclick=async()=>{const c=$("roomCode").value.trim().toUpperCase(),n=$("playerName").value.trim();if(!n||!c){$("homeError").textContent="닉네임과 방 번호를 입력해주세요.";return;}const r=await emitAck("room:join",{code:c,name:n});if(!r?.ok){$("homeError").textContent=r?.error||"입장할 수 없습니다.";return;}roomCode=c;role="player";myId=r.playerId;myName=r.name;currentRoom=r.room;$("welcome").textContent=myName+"님, 환영합니다!";$("playerRoom").textContent="ROOM "+c;show("player");render(r.room);};
+const params=new URLSearchParams(location.search);if(params.get("room"))$("roomCode").value=params.get("room");
+document.querySelectorAll("[data-game]").forEach(b=>b.onclick=async()=>{if(currentRoom?.players?.length===0){toast("참가자가 입장한 후 시작해주세요.");return;}await emitAck("game:start",{type:b.dataset.game});});
+$("resetBtn").onclick=async()=>{if(confirm("모든 점수를 초기화할까요?"))await emitAck("room:reset",{});};
+socket.on("room:update",r=>{if(roomCode===r.code){currentRoom=r;render(r);}});
+socket.on("answer:progress",p=>{if(role==="host")$("hostCurrent").querySelector("#progress").textContent=`응답 ${p.count}/${p.total}명`;});
+socket.on("host:disconnected",()=>toast("진행자 연결이 끊어졌습니다. 잠시 후 다시 접속해주세요."));
+function render(r){if(!r)return;const players=r.players||[];$("playerCount").textContent=players.length;
+ $("hostPlayers").innerHTML=players.map(p=>`<div class="player"><span>${esc(p.name)} ${p.online?"":"(연결 끊김)"}</span><span class="tag">참가</span></div>`).join("")||'<p class="muted">아직 참가자가 없습니다.</p>';
+ const ranking=[...players].sort((a,b)=>b.score-a.score);const rankHtml=ranking.map((p,i)=>`<div class="player"><span><b class="rank">${i+1}</b> ${esc(p.name)}</span><b class="score">${p.score}점</b></div>`).join("")||'<p class="muted">참가자를 기다리는 중입니다.</p>';
+ $("hostRanking").innerHTML=rankHtml;$("playerRanking").innerHTML=rankHtml;
+ const me=players.find(p=>p.id===myId);if(me)$("myScore").textContent=me.score+"점";
+ if(role==="host")renderHostGame(r);if(role==="player")renderPlayerGame(r);
+}
+function renderHostGame(r){const el=$("hostCurrent");if(!r.game){el.classList.add("hidden");return;}el.classList.remove("hidden");if(r.phase==="playing"){el.innerHTML=`<span class="pill">ROUND ${r.round} · 진행 중</span><h2>${esc(r.game.title)}</h2><div class="big">${esc(r.game.prompt)}</div><div id="progress" class="muted">응답 ${r.game.submitted}/${r.players.length}명</div><p class="muted">참가자들이 답변 중입니다. 제한시간이 끝나면 자동으로 결과가 공개됩니다.</p>`;}else if(r.phase==="results"){const res=r.results||{};const counts=res.counts||[];el.innerHTML=`<span class="pill">ROUND ${r.round} · 결과</span><h2>${esc(r.game.title)} 결과</h2><div class="big">${esc(r.game.prompt)}</div>${r.game.choices.map((c,i)=>`<div class="statrow"><span>${esc(c)}</span><b>${counts[i]||0}표</b></div>`).join("")}<p class="muted">응답 ${res.total||0}명 · 정답 공개 및 점수 반영 완료</p>${res.explain?`<div class="notice">${esc(res.explain)}</div>`:""}<button id="nextBtn" class="btn">다음 라운드 / 대기실로</button>`;$("nextBtn").onclick=()=>emitAck("game:next",{});}}
+function renderPlayerGame(r){const el=$("playerGame");if(!r.game||r.phase==="lobby"){el.innerHTML='<div style="font-size:38px">🎉</div><h3>진행자의 시작을 기다리는 중</h3><p class="muted">잠시만 기다려주세요!</p>';return;}if(r.phase==="playing"){const already=selected!==null;el.innerHTML=`<span class="pill">ROUND ${r.round} · ${esc(r.game.title)}</span><div class="big">${esc(r.game.prompt)}</div><div id="choices">${r.game.choices.map((c,i)=>`<button class="choice ${selected===i?"selected":""}" data-choice="${i}" ${already?"disabled":""}>${esc(c)}</button>`).join("")}</div><p id="submitMsg" class="muted">${already?"답변을 제출했습니다. 결과를 기다려주세요.":"하나를 선택해 제출하세요."}</p>`;el.querySelectorAll("[data-choice]").forEach(b=>b.onclick=async()=>{if(selected!==null)return;const i=Number(b.dataset.choice);selected=i;const out=await emitAck("answer:submit",{choice:i});if(!out?.ok){selected=null;toast(out?.error||"제출에 실패했습니다.");}else renderPlayerGame(currentRoom);});}else if(r.phase==="results"){const res=r.results||{};const my= res.ranking?.find(x=>x.id===myId);el.innerHTML=`<span class="pill">ROUND ${r.round} · 결과 공개</span><h2>투표 결과</h2><div class="big">${esc(r.game.prompt)}</div>${r.game.choices.map((c,i)=>{const n=res.counts?.[i]||0,pct=res.total?Math.round(n/res.total*100):0;return `<div style="text-align:left;margin:12px 0"><div class="statrow"><b>${esc(c)}</b><span>${n}표 · ${pct}%</span></div><div class="bar"><i style="width:${pct}%"></i></div></div>`}).join("")}<div class="notice">${r.game.type==="quiz"?(res.correct!==null?"정답: "+esc(r.game.choices[res.correct]):""):(r.game.type==="telepathy"?"가장 많은 사람이 선택한 답을 고른 참가자에게 3점!":"참여해주셔서 감사합니다!")}</div><h3>내 현재 점수: ${my?.score??0}점</h3><p class="muted">다음 게임을 기다려주세요.</p>`;selected=null;}}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+socket.on("connect",()=>{});
+</script></body></html>
